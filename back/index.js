@@ -1,14 +1,13 @@
 import express from "express";
 import { prisma } from "./db.js";
 import { validate } from "./middlewares/validate.js";
-import { createTodoSchema, getTodoSchema, summaryTodoSchema, todoIdSchema, updateTodoSchema } from "./schemas/todoSchema.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { loginSchema, signupSchema } from "./schemas/userSchema.js";
 import cookieParser from "cookie-parser";
 import { randomBytes } from "node:crypto";
 import { isLogin } from "./middlewares/isLogin.js";
 import bcrypt from "bcrypt";
-import { createTodo, deleteTodo, getTodos, getTodoSummary, updateTodo } from "./controllers/todoController.js";
+import todoRoutes from "./routes/todoRoutes.js";
 
 const app = express();
 app.use(express.json());
@@ -100,15 +99,7 @@ app.get("/me", isLogin, (req, res) => {
   });
 });
 
-app.get("/todos", isLogin, validate(getTodoSchema, "query"), getTodos);
-
-app.post("/todos", isLogin, validate(createTodoSchema), createTodo);
-
-app.patch("/todos/:id", isLogin, validate(todoIdSchema, "params"), validate(updateTodoSchema), updateTodo);
-
-app.delete("/todos/:id", isLogin, validate(todoIdSchema, "params"), deleteTodo);
-
-app.get("/todos/summary", isLogin, validate(summaryTodoSchema, "query"), getTodoSummary);
+app.use("/todos", todoRoutes);
 
 app.use(errorHandler);
 
