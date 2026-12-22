@@ -11,6 +11,6 @@ export const signupSchema = joi
 export const loginSchema = joi
   .object({
     email: joi.string().trim().email().max(100).required(),
-    password: joi.string().min(8).max(100).required(),
+    password: joi.string().min(8).max(72, "utf8").required(),
   })
   .required();
