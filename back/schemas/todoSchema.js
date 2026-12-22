@@ -11,14 +11,16 @@ const dateSchema = joi
     return value;
   });
 
-export const createTodoSchema = joi.object({
-  title: joi.string().trim().min(1).max(100).required(),
-  date: dateSchema.required(),
-  labelColor: joi
-    .string()
-    .pattern(/^#[0-9a-fA-F]{6}$/)
-    .optional(),
-});
+export const createTodoSchema = joi
+  .object({
+    title: joi.string().trim().min(1).max(100).required(),
+    date: dateSchema.required(),
+    labelColor: joi
+      .string()
+      .pattern(/^#[0-9a-fA-F]{6}$/)
+      .optional(),
+  })
+  .required();
 
 export const updateTodoSchema = joi
   .object({

@@ -52,7 +52,7 @@ export const getTodoSummary = async (req, res) => {
     by: ["date", "done"],
     where: { userId: req.user.id, date: getMonthFilter(month) },
     _count: { _all: true },
-    orderBy: { date: "asc" },
+    orderBy: [{ date: "asc" }, { id: "asc" }],
   });
 
   const result = summary.reduce((acc, cur) => {
