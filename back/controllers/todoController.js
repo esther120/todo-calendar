@@ -1,5 +1,6 @@
 import { prisma } from "../db.js";
 import { getMonthFilter } from "../utils/date.js";
+import { successResponse } from "../utils/response.js";
 
 export const getTodos = async (req, res) => {
   const { date, month } = req.validated.query;
@@ -9,10 +10,7 @@ export const getTodos = async (req, res) => {
     orderBy: { date: "asc" },
   });
 
-  return res.status(200).json({
-    data: todos,
-    meta: { message: "retrieve todos", success: true },
-  });
+  return successResponse(res, todos, "retrieve todos");
 };
 
 export const createTodo = async (req, res) => {
@@ -22,10 +20,7 @@ export const createTodo = async (req, res) => {
     data: { title: title, date: new Date(date), labelColor: labelColor, userId: req.user.id },
   });
 
-  return res.status(201).json({
-    data: todo,
-    meta: { message: "todo created", success: true },
-  });
+  return successResponse(res, todo, "todo created", 201);
 };
 
 export const updateTodo = async (req, res) => {
@@ -37,10 +32,7 @@ export const updateTodo = async (req, res) => {
     data: { title: title, date: date ? new Date(date) : undefined, labelColor: labelColor, done: done },
   });
 
-  return res.status(200).json({
-    data: todo,
-    meta: { message: "updated todo", success: true },
-  });
+  return successResponse(res, todo, "updated todo");
 };
 
 export const deleteTodo = async (req, res) => {
@@ -50,10 +42,7 @@ export const deleteTodo = async (req, res) => {
     where: { id: id, userId: req.user.id },
   });
 
-  return res.status(200).json({
-    data: todo,
-    meta: { message: "deleted todo", success: true },
-  });
+  return successResponse(res, todo, "deleted todo");
 };
 
 export const getTodoSummary = async (req, res) => {
@@ -82,8 +71,5 @@ export const getTodoSummary = async (req, res) => {
     return acc;
   }, {});
 
-  return res.status(200).json({
-    data: Object.values(result),
-    meta: { message: "retrieve todo summary", success: true },
-  });
+  return successResponse(res, Object.values(result), "retrieve todo summary");
 };

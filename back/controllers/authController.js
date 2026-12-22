@@ -1,16 +1,14 @@
 import { prisma } from "../db.js";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcrypt";
+import { errorResponse, successResponse } from "../utils/response.js";
 
 export const signup = async (req, res) => {
   const { email, password, nickname } = req.validated.body;
 
   const existingUser = await prisma.users.findUnique({ where: { email: email } });
   if (existingUser) {
-    return res.status(409).json({
-      data: null,
-      meta: { message: "the email already exists", success: false },
-    });
+    return errorResponse(res, "the email already exists", 409);
   }
 
   const hashedPassword = await bcrypt.hash(password, 12);
@@ -19,10 +17,7 @@ export const signup = async (req, res) => {
     select: { id: true, email: true, nickname: true },
   });
 
-  return res.status(201).json({
-    data: user,
-    meta: { message: "signup success", success: true },
-  });
+  return successResponse(res, user, "signup success", 201);
 };
 
 export const login = async (req, res) => {
@@ -30,18 +25,12 @@ export const login = async (req, res) => {
 
   const user = await prisma.users.findUnique({ where: { email: email } });
   if (!user) {
-    return res.status(401).json({
-      data: null,
-      meta: { message: "invalid email or password", success: false },
-    });
+    return errorResponse(res, "invalid email or password", 401);
   }
 
   const isMatch = await bcrypt.compare(password, user.password);
   if (!isMatch) {
-    return res.status(401).json({
-      data: null,
-      meta: { message: "invalid email or password", success: false },
-    });
+    return errorResponse(res, "invalid email or password", 401);
   }
 
   const token = randomBytes(32).toString("hex");
@@ -55,10 +44,7 @@ export const login = async (req, res) => {
 
   res.cookie("token", token, { httpOnly: true, secure: false, sameSite: "lax", maxAge: maxAge });
 
-  return res.status(200).json({
-    data: { id: user.id, email: user.email, nickname: user.nickname },
-    meta: { message: "login success", success: true },
-  });
+  return successResponse(res, { id: user.id, email: user.email, nickname: user.nickname }, "login success");
 };
 
 export const logout = async (req, res) => {
@@ -69,17 +55,11 @@ export const logout = async (req, res) => {
 
   res.clearCookie("token");
 
-  return res.status(200).json({
-    data: null,
-    meta: { message: "logout success", success: true },
-  });
+  return successResponse(res, null, "logout success");
 };
 
 export const getMe = (req, res) => {
   const { id, email, nickname } = req.user;
 
-  return res.status(200).json({
-    data: { id: id, email: email, nickname: nickname },
-    meta: { message: "retrieve login user", success: true },
-  });
+  return successResponse(res, { id: id, email: email, nickname: nickname }, "retrieve login user");
 };
