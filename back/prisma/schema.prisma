@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model todos {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  title      String   @db.VarChar(100)
+  date       DateTime @db.Date
+  labelColor String   @default("#A5B4FC") @db.Char(7)
+  done       Boolean  @default(false)
+  userId     Int      @db.UnsignedInt
+  users      users    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "todos_ibfk_1")
+
+  @@index([userId], map: "userId")
+}
+
+model users {
+  id        Int       @id @default(autoincrement()) @db.UnsignedInt
+  email     String    @unique(map: "email") @db.VarChar(100)
+  password  String    @db.VarChar(100)
+  nickname  String    @db.VarChar(30)
+  token     String?   @unique(map: "token") @db.Char(64)
+  expiresAt DateTime? @db.DateTime(0)
+  todos     todos[]
+}
