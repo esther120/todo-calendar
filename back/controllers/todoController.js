@@ -7,7 +7,7 @@ export const getTodos = async (req, res) => {
 
   const todos = await prisma.todos.findMany({
     where: { userId: req.user.id, date: date ? new Date(date) : month ? getMonthFilter(month) : undefined },
-    orderBy: { date: "asc" },
+    orderBy: [{ date: "asc" }, { id: "asc" }],
   });
 
   return successResponse(res, todos, "retrieve todos");
@@ -52,7 +52,7 @@ export const getTodoSummary = async (req, res) => {
     by: ["date", "done"],
     where: { userId: req.user.id, date: getMonthFilter(month) },
     _count: { _all: true },
-    orderBy: [{ date: "asc" }, { id: "asc" }],
+    orderBy: { date: "asc" },
   });
 
   const result = summary.reduce((acc, cur) => {
