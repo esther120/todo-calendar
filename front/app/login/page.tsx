@@ -44,7 +44,13 @@ export default function Login() {
           </Link>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <form
+          className="flex flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            login();
+          }}
+        >
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-sm font-medium text-gray-700">
               EMAIL
@@ -83,10 +89,10 @@ export default function Login() {
             />
           </div>
 
-          <button type="button" onClick={login} className="mt-2 cursor-pointer rounded-xl bg-pink-600 py-3 font-semibold text-white transition hover:bg-pink-700">
+          <button type="submit" className="mt-2 cursor-pointer rounded-xl bg-pink-600 py-3 font-semibold text-white transition hover:bg-pink-700">
             LOGIN
           </button>
-        </div>
+        </form>
       </section>
     </main>
   );
